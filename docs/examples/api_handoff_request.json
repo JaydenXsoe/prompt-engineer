@@ -1,0 +1,19 @@
+{
+  "action": "handoff",
+  "role": "Validator",
+  "projectId": "proj_123",
+  "taskId": "task_456",
+  "focus": "Spec Compliance",
+  "style": "strict",
+  "withTools": true,
+  "spec": {
+    "name": "Payments API",
+    "description": "Validate responses against schema and constraints",
+    "goals": ["Validate OpenAPI compliance", "Flag safety issues"],
+    "inputs": [{"name":"api_response","type":"json","description":"raw response from service"}],
+    "tools": [],
+    "constraints": ["No PII", "Report all missing required fields"],
+    "output_schema": {"bullets": ["Result: pass|fail", "Errors: list", "Notes: optional"]}
+  }
+}
+

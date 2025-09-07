@@ -1,0 +1,86 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 2fdc1e3..abcd123 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -8,6 +8,7 @@ pty = []
+ qc-http = ["ureq/json"]
+ 
+ [dependencies]
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ ureq = { version = "2", optional = true, default-features = true, features = ["json"] }
++prompt-engineer = { path = "../../../../prompt-engineer" }
+
+diff --git a/src/integrations/prompt_engineer.rs b/src/integrations/prompt_engineer.rs
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/integrations/prompt_engineer.rs
+@@ -0,0 +1,26 @@
++//! Prompt Engineer integration helpers (library-first handoff)
++use prompt_engineer::{handoff, templates::Strategy, types::{AgentSpec, PromptArtifacts}};
++
++pub fn handoff_role(
++    spec: &AgentSpec,
++    role: handoff::RoleType,
++    style: Strategy,
++    with_tools: bool,
++    project_id: Option<&str>,
++    task_id: Option<&str>,
++    focus: Option<&str>,
++    job_title_override: Option<&str>,
++) -> (PromptArtifacts, serde_json::Value) {
++    handoff::handoff_in_memory(
++        spec,
++        role,
++        style,
++        with_tools,
++        project_id,
++        task_id,
++        focus,
++        job_title_override,
++    )
++}
++
+diff --git a/examples/pe_handoff.rs b/examples/pe_handoff.rs
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/examples/pe_handoff.rs
+@@ -0,0 +1,27 @@
++use ocodex_orchestrator as orch; // crate name assumed
++use prompt_engineer::{templates::Strategy, types::AgentSpec};
++
++fn main() {
++    let spec: AgentSpec = serde_json::from_value(serde_json::json!({
++        "name":"Payments API",
++        "goals":["Validate responses"],
++        "inputs":[],"tools":[],"constraints":[]
++    })).unwrap();
++    let (arts, role) = orch::integrations::prompt_engineer::handoff_role(
++        &spec,
++        prompt_engineer::handoff::RoleType::Validator,
++        Strategy::Strict,
++        true,
++        Some("proj_123"),
++        Some("task_456"),
++        Some("Spec Compliance"),
++        None,
++    );
++    println!("role: {}", serde_json::to_string_pretty(&role).unwrap());
++    println!("system: {}", arts.system_prompt);
++}
++
+diff --git a/src/lib.rs b/src/lib.rs
+index 1234567..89abcde 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -26,6 +26,8 @@ pub use ab::{compare as qc_ab_compare, AbResult};
+ pub struct MultiAgentOrchestrator<W: TaskWorker, P: Planner> {
+     // ...
+ }
+ 
++pub mod integrations { pub mod prompt_engineer; }
++
+ // existing contents continue
+
